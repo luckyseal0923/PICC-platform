@@ -5,7 +5,7 @@ window.PICC_CONFIG = {
   // Only the publishable/anon key may be placed here. Never use service_role.
   // Leave blank to run the isolated local demonstration.
   supabaseAnonKey: "",
-  trialMode: true,
+  trialMode: false,
   // Current self-hosted Auth version needs a separately verified LINE login setup.
   authProvider: "",
   // Enable only for approved development test accounts.
