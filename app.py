@@ -215,7 +215,8 @@ def create_app(config=None):
                 raise
             finally:
                 db().execute("PRAGMA foreign_keys=ON")
-        if app.config["DEMO_MODE"] and not db().execute("SELECT 1 FROM users").fetchone():
+        # Synthetic records belong only to automated tests; an empty website stays empty.
+        if app.config["DEMO_MODE"] and app.config.get("TESTING") and not db().execute("SELECT 1 FROM users").fetchone():
             db().executemany("INSERT INTO users(id,name,role) VALUES(?,?,?)", [
                 ("demo-admin", "示範管理者", "admin"),
                 ("demo-a", "示範施打者甲", "operator"),

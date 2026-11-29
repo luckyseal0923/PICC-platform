@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import sqlite3
+from contextlib import closing
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import create_app
@@ -37,6 +39,16 @@ class RuntimeSettings(unittest.TestCase):
         self.assertEqual(config["supabaseAnonKey"],fake_key("anon"))
         self.assertEqual(result.headers["Cache-Control"],"no-store")
         result.close()
+
+    def test_normal_preview_stays_empty_across_restarts(self):
+        for _ in range(2):
+            application = self.app(TESTING=False, DEMO_MODE=True)
+            with closing(sqlite3.connect(application.config["DATABASE"])) as connection:
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0], 0)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM users WHERE id LIKE 'demo-%'").fetchone()[0], 0)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM users").fetchone()[0], 2)
+            client = application.test_client()
+            self.assertEqual(client.get("/api/entry/tasks?status=pending").json["tasks"], [])
 
     def test_service_role_secret_is_never_published(self):
         for key in (fake_key("service_role"),"sb_secret_synthetic_never_publish"):
