@@ -11,6 +11,34 @@ function workspace(){
   vm.runInContext(`state.user={id:'shared',role:'admin'};state.status='active';state.tasks=['pending','claimed','completed','cancelled'].map(status=>({id:status,status,patientName:status,bedNo:'TEST',mrn:status,createdAt:new Date().toISOString()}));`,context);
   return expression=>vm.runInContext(expression,context);
 }
+test('opening the workspace on a phone renders the workbench',async()=>{
+  const elements = new Map();
+  const document = {
+    addEventListener(){},
+    querySelectorAll(){return [];},
+    querySelector(selector){
+      if (!elements.has(selector)) elements.set(selector, {addEventListener(){}, querySelectorAll(){return [];}});
+      return elements.get(selector);
+    }
+  };
+  const responses = {
+    '/api/config': {loginRequired:false, user:{id:'test', role:'admin'}},
+    '/api/tasks': {tasks:[]},
+    '/api/users': {users:[]}
+  };
+  const window = {
+    innerWidth:390,
+    matchMedia:()=>({matches:true}),
+    location:{replace(path){assert.fail('Unexpected workspace redirect to '+path);}},
+    PiccSupabase:{enabled:()=>true, workspaceApi:async path=>responses[path] || {}}
+  };
+  const source=readFileSync(new URL('../static/app.js',import.meta.url),'utf8');
+  await vm.runInNewContext(source,{window,document,URLSearchParams});
+  assert.equal(document.querySelector('#viewTitle').textContent,'工作台');
+  assert.match(document.querySelector('#mainContent').innerHTML,/進行中案件/);
+  assert.equal(document.querySelector('#newTask').disabled,false);
+});
+
 test('desktop reports default to Taipei now and report editing renders only one time field',()=>{
   const run=workspace();
   run(`state.config={difficulties:[],sites:[],veins:[],catheters:[]};Date=class extends Date{constructor(...args){super(...(args.length?args:['2026-10-25T16:05:00Z']));}};`);

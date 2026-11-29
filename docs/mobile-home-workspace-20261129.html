@@ -4,4 +4,31 @@ if(typeof window!=="undefined")window.location.replace(defaultRoute(window.inner
 if(typeof window!=="undefined")window.location.replace(defaultRoute());
 </code></pre></section><section><h2>static/landing.html：備用入口與快取版本</h2><h3>修改前</h3><pre><code>&lt;!doctype html&gt;&lt;html lang="zh-Hant"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;title&gt;PICC 平台&lt;/title&gt;&lt;link rel="stylesheet" href="/assets/entry.css?v=407d900a548f"&gt;&lt;script src="/assets/landing.js?v=db69a96c32e5" defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class="entry-page"&gt;&lt;header class="page-heading"&gt;&lt;h1&gt;PICC 平台&lt;/h1&gt;&lt;p&gt;請選擇要開啟的入口。&lt;/p&gt;&lt;p class="help"&gt;網站版本 PICC-20261029-1&lt;/p&gt;&lt;/header&gt;&lt;section class="card"&gt;&lt;p&gt;&lt;a class="button primary full" href="/workspace/"&gt;電腦完整工作站&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a class="button secondary full" href="/picc-create/"&gt;手機：PICC 建案&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a class="button secondary full" href="/picc-booking/"&gt;手機：預約施打&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a class="button secondary full" href="/picc-report/"&gt;手機：施打回報&lt;/a&gt;&lt;/p&gt;&lt;/section&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;
 </code></pre><h3>修改後</h3><pre><code>&lt;!doctype html&gt;&lt;html lang="zh-Hant"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;title&gt;PICC 平台&lt;/title&gt;&lt;link rel="stylesheet" href="/assets/entry.css?v=407d900a548f"&gt;&lt;script src="/assets/landing.js?v=55b8e91499d8" defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class="entry-page"&gt;&lt;header class="page-heading"&gt;&lt;h1&gt;PICC 平台&lt;/h1&gt;&lt;p&gt;請選擇要開啟的入口。&lt;/p&gt;&lt;p class="help"&gt;網站版本 PICC-20261029-1&lt;/p&gt;&lt;/header&gt;&lt;section class="card"&gt;&lt;p&gt;&lt;a class="button primary full" href="/workspace/"&gt;完整工作台&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a class="button secondary full" href="/picc-create/"&gt;手機：PICC 建案&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a class="button secondary full" href="/picc-booking/"&gt;手機：預約施打&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a class="button secondary full" href="/picc-report/"&gt;手機：施打回報&lt;/a&gt;&lt;/p&gt;&lt;/section&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;
-</code></pre></section><p>同步更新產出的 landing.js 與首頁快取版本。既有首頁路由檢查改為手機、電腦皆進入工作台；未修改資料庫與 LINE 通知設定。</p></html>
+</code></pre></section><p>同步更新產出的 landing.js 與首頁快取版本。既有首頁路由檢查改為手機、電腦皆進入工作台；未修改資料庫與 LINE 通知設定。</p><section><h2>工作台啟動（static/app.js）</h2><h3>修改前</h3><pre><code>async function boot(){
+  if(window.matchMedia(&quot;(max-width:680px)&quot;).matches){window.location.replace(&quot;/picc-create/&quot;);return;}
+  decorate();document.querySelectorAll(&quot;.nav-link&quot;).forEach(button=&gt;{button.disabled=true;});
+  try{
+    state.config=await api(&quot;/api/config&quot;);
+    if(state.config.loginRequired!==false||!state.config.user?.id)throw new Error(&quot;工作站尚未完成啟用，請聯絡管理者。&quot;);
+    await enter({user:state.config.user,csrf:state.config.csrf||&quot;&quot;});state.ready=true;
+    document.querySelectorAll(&quot;.nav-link&quot;).forEach(button=&gt;{button.disabled=false;});$(&quot;#newTask&quot;).disabled=false;
+  }catch(error){
+    state.ready=false;$(&quot;#newTask&quot;).disabled=true;
+    $(&quot;#mainContent&quot;).innerHTML=&#x27;&lt;section class=&quot;panel&quot;&gt;&lt;div class=&quot;panel-body&quot;&gt;&lt;h2&gt;目前無法讀取資料&lt;/h2&gt;&lt;p class=&quot;muted section-spacer&quot;&gt;&#x27;+esc(error.message)+&#x27;&lt;/p&gt;&lt;p class=&quot;muted section-spacer&quot;&gt;可使用右上角重新整理，或聯絡管理者完成系統設定。&lt;/p&gt;&lt;/div&gt;&lt;/section&gt;&#x27;;
+  }
+}
+boot();
+</code></pre><h3>修改後</h3><pre><code>async function boot(){
+  decorate();document.querySelectorAll(&quot;.nav-link&quot;).forEach(button=&gt;{button.disabled=true;});
+  try{
+    state.config=await api(&quot;/api/config&quot;);
+    if(state.config.loginRequired!==false||!state.config.user?.id)throw new Error(&quot;工作站尚未完成啟用，請聯絡管理者。&quot;);
+    await enter({user:state.config.user,csrf:state.config.csrf||&quot;&quot;});state.ready=true;
+    document.querySelectorAll(&quot;.nav-link&quot;).forEach(button=&gt;{button.disabled=false;});$(&quot;#newTask&quot;).disabled=false;
+  }catch(error){
+    state.ready=false;$(&quot;#newTask&quot;).disabled=true;
+    $(&quot;#mainContent&quot;).innerHTML=&#x27;&lt;section class=&quot;panel&quot;&gt;&lt;div class=&quot;panel-body&quot;&gt;&lt;h2&gt;目前無法讀取資料&lt;/h2&gt;&lt;p class=&quot;muted section-spacer&quot;&gt;&#x27;+esc(error.message)+&#x27;&lt;/p&gt;&lt;p class=&quot;muted section-spacer&quot;&gt;可使用右上角重新整理，或聯絡管理者完成系統設定。&lt;/p&gt;&lt;/div&gt;&lt;/section&gt;&#x27;;
+  }
+}
+boot();
+</code></pre></section></html>

@@ -451,7 +451,6 @@ $("#newTask").addEventListener("click",()=>showCreate());
 $("#refresh").addEventListener("click",()=>state.ready?refresh().catch(e=>toast(e.message,true)):window.location.reload());
 document.addEventListener("change",e=>{if(e.target.id==="mineMember"){state.mineUserId=e.target.value;state.page=1;render().catch(error=>toast(error.message,true));}});
 async function boot(){
-  if(window.matchMedia("(max-width:680px)").matches){window.location.replace("/picc-create/");return;}
   decorate();document.querySelectorAll(".nav-link").forEach(button=>{button.disabled=true;});
   try{
     state.config=await api("/api/config");
