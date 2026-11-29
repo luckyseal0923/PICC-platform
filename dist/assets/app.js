@@ -195,7 +195,8 @@ function metrics() {
 function renderBoard() {
   const tasks=visibleTasks();
   const rows=tasks.map(t=>'<tr data-case-status="'+esc(t.status)+'"><td class="created-cell">'+createdTime(t.createdAt)+'</td><td class="identity-cell"><strong class="mrn-number">'+esc(t.mrn)+'</strong><small class="case-number">'+esc(t.taskId)+'</small></td><td class="patient-cell"><strong>'+esc(t.patientName)+'</strong>'+(t.hasDifficultHistory?'<span class="difficult">曾有困難放置</span>':"")+'</td><td class="bed-cell">'+esc(t.bedNo)+'</td><td>'+badge(t)+'</td><td class="assignee-cell '+(!t.claimedBy?'unassigned':'')+'"><strong>'+esc(t.claimedBy||"尚未接單")+'</strong></td><td class="age-cell">'+waiting(t)+'</td><td><div class="table-actions">'+taskButtons(t)+'</div></td></tr>').join("");
-  return '<section class="panel board-panel active-workbench"><div class="panel-head"><h2>進行中案件</h2><small>'+tasks.length+' 筆案件</small></div><div class="board-toolbar">'+statusTabs()+searchBox()+'</div><div class="table-scroll"><table class="workbench-table"><thead><tr><th>起單時間</th><th>病歷號／案件編號</th><th>病人姓名</th><th>床號</th><th>案件狀態</th><th>接單者</th><th>起單至今</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>'+(rows?"":empty("目前沒有符合條件的進行中案件","完成與取消案件可至「案件管理」查閱。"))+'</div></section>';
+  const scrollHint=rows ? '<p class="table-scroll-hint">左右滑動表格，可查看接單者與操作。</p>' : "";
+  return '<section class="panel board-panel active-workbench"><div class="panel-head"><h2>進行中案件</h2><small>'+tasks.length+' 筆案件</small></div><div class="board-toolbar">'+statusTabs()+searchBox()+'</div>'+scrollHint+'<div class="table-scroll" role="region" aria-label="進行中案件表格" tabindex="0"><table class="workbench-table"><thead><tr><th>起單時間</th><th>病歷號／案件編號</th><th>病人姓名</th><th>床號</th><th>案件狀態</th><th>接單者</th><th>起單至今</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>'+(rows?"":empty("目前沒有符合條件的進行中案件","完成與取消案件可至「案件管理」查閱。"))+'</div></section>';
 }
 function chart(items) {
   if(!items.length)return empty("此期間沒有統計資料","可調整日期範圍。");
@@ -294,7 +295,12 @@ let renderVersion=0;
 async function render() {
   const version=++renderVersion, info=viewInfo[state.view];
   $("#viewEyebrow").textContent=info[0];$("#viewTitle").textContent=info[1];$("#viewDescription").textContent=info[2];
-  document.querySelectorAll("[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view===state.view));
+  document.querySelectorAll("[data-view]").forEach(button=>{
+    const current=button.dataset.view===state.view;
+    button.classList.toggle("active",current);
+    if(current)button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
   let html;
   if(state.view==="stats") {await loadStats();html=renderStats();}
   else if(state.view==="admin") html=renderAdmin();
@@ -417,7 +423,15 @@ const actions={
 document.addEventListener("click",async e=>{
   const target=e.target.closest("button");if(!target||target.disabled)return;
   try {
-    if(target.dataset.view){const view=target.dataset.view;if(["admin","members","notifications"].includes(view)&&state.user.role!=="admin")return;state.view=view;state.status=view==="admin"?"all":view==="board"?"active":"pending";state.query="";state.page=1;await render();}
+    if(target.dataset.view){
+      const view=target.dataset.view;
+      if(["admin","members","notifications"].includes(view)&&state.user.role!=="admin")return;
+      state.view=view;
+      state.status=view==="admin"?"all":view==="board"?"active":"pending";
+      state.query="";state.page=1;
+      window.scrollTo(0,0);
+      await render();
+    }
     else if(target.dataset.status){state.status=target.dataset.status;state.page=1;await render();}
     else if(target.dataset.action){const action=actions[target.dataset.action];if(action)await action(target.dataset.id);}
 

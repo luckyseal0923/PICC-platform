@@ -143,8 +143,26 @@ dialog{width:min(680px,calc(100% - 32px));max-height:92vh;max-height:92dvh;paddi
   .member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-columns{grid-template-columns:1fr}
   .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{min-height:140px}.task-actions{margin-left:0}.task-copy{min-width:200px}
 }
+.table-scroll-hint{display:none}
 @media(max-width:680px){
-  .sidebar{display:none}.workspace{margin-left:0}.topbar{height:62px;padding-inline:18px;gap:10px}.institution{font-size:12px;gap:7px}
+  :root{--mobile-nav-space:calc(64px + env(safe-area-inset-bottom,0px))}
+  .sidebar{
+    inset:auto 0 0;width:auto;display:block;overflow:visible;
+    padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+    border-top:1px solid #375362
+  }
+  .sidebar .brand,.sidebar .nav-heading,.sidebar-note,.sidebar .profile{display:none}
+  #navigation{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+  .nav-link{
+    flex-direction:column;justify-content:center;gap:3px;min-height:52px;min-width:0;
+    margin:0;padding:4px 1px;border-radius:8px;font-size:12px;line-height:1.3;text-align:center
+  }
+  .nav-link.active{box-shadow:inset 0 2px #83c9b4}
+  .nav-link:focus-visible{outline:2px solid white;outline-offset:-3px}
+  .workspace{margin-left:0;padding-bottom:var(--mobile-nav-space)}
+  .toast{bottom:calc(var(--mobile-nav-space) + 8px)}
+  .table-scroll-hint{display:block;margin:0;padding:8px 16px;background:#f6f9fa;color:#466173;font-size:13px}
+  .topbar{height:62px;padding-inline:18px;gap:10px}.institution{font-size:12px;gap:7px}
   .topbar-right{gap:8px}.demo-banner{padding:4px 8px;font-size:10px}main{padding:27px 18px 28px}
   .page-header{gap:14px;align-items:end}h1{font-size:28px}.page-header .muted{font-size:13px}.page-header>.button{font-size:13px;padding-inline:13px}
   .metric{min-height:135px;padding:17px}.metric-number{font-size:33px}.metric-head{font-size:13px}.metric-icon{width:29px;height:29px}.metrics{gap:11px;margin-bottom:22px}

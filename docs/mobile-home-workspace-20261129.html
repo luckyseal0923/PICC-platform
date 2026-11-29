@@ -31,4 +31,79 @@ boot();
   }
 }
 boot();
-</code></pre></section></html>
+</code></pre></section><section><h2>手機工作站主導覽</h2><p>畫面下方可切換各頁，工作台案件表格可左右滑動。</p></section><section><h3>手機版主導覽與表格提示樣式</h3><h4>修改前</h4><pre><code>@media(max-width:680px){
+  .sidebar{display:none}.workspace{margin-left:0}.topbar{height:62px;padding-inline:18px;gap:10px}.institution{font-size:12px;gap:7px}
+  .topbar-right{gap:8px}.demo-banner{padding:4px 8px;font-size:10px}main{padding:27px 18px 28px}
+  .page-header{gap:14px;align-items:end}h1{font-size:28px}.page-header .muted{font-size:13px}.page-header&gt;.button{font-size:13px;padding-inline:13px}
+  .metric{min-height:135px;padding:17px}.metric-number{font-size:33px}.metric-head{font-size:13px}.metric-icon{width:29px;height:29px}.metrics{gap:11px;margin-bottom:22px}
+  .side-stack,.member-grid,.summary-row,.form-grid{grid-template-columns:1fr}
+  .board-toolbar{gap:13px;padding:16px}.search-wrap{width:100%}.search-wrap input{width:100%}.tab{min-height:40px;padding-inline:9px}.tab span{margin-left:4px}
+  .panel-head{padding:19px}.panel-body{padding:19px}.task-list{padding-inline:17px}.task-copy{min-width:170px}.task-card{gap:12px}
+  .task-actions{width:100%;justify-content:flex-end}.task-actions .button,.task-open{min-height:42px}.patient-name{font-size:16px}
+  .summary-row{gap:12px}.summary-tile{padding:19px}.summary-tile b{font-size:30px}.filters&gt;.field{flex:1 1 130px}
+  .field input,.field select,.field textarea{font-size:16px}.dialog-head{padding:23px 21px 19px}.dialog-head h2{font-size:21px}.dialog-body{padding:22px 21px}
+  .pager{flex-wrap:wrap}.page-footer{padding:10px 18px 28px;font-size:11px}
+}</code></pre><h4>修改後</h4><pre><code>.table-scroll-hint{display:none}
+@media(max-width:680px){
+  :root{--mobile-nav-space:calc(64px + env(safe-area-inset-bottom,0px))}
+  .sidebar{
+    inset:auto 0 0;width:auto;display:block;overflow:visible;
+    padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+    border-top:1px solid #375362
+  }
+  .sidebar .brand,.sidebar .nav-heading,.sidebar-note,.sidebar .profile{display:none}
+  #navigation{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+  .nav-link{
+    flex-direction:column;justify-content:center;gap:3px;min-height:52px;min-width:0;
+    margin:0;padding:4px 1px;border-radius:8px;font-size:12px;line-height:1.3;text-align:center
+  }
+  .nav-link.active{box-shadow:inset 0 2px #83c9b4}
+  .nav-link:focus-visible{outline:2px solid white;outline-offset:-3px}
+  .workspace{margin-left:0;padding-bottom:var(--mobile-nav-space)}
+  .toast{bottom:calc(var(--mobile-nav-space) + 8px)}
+  .table-scroll-hint{display:block;margin:0;padding:8px 16px;background:#f6f9fa;color:#466173;font-size:13px}
+  .topbar{height:62px;padding-inline:18px;gap:10px}.institution{font-size:12px;gap:7px}
+  .topbar-right{gap:8px}.demo-banner{padding:4px 8px;font-size:10px}main{padding:27px 18px 28px}
+  .page-header{gap:14px;align-items:end}h1{font-size:28px}.page-header .muted{font-size:13px}.page-header&gt;.button{font-size:13px;padding-inline:13px}
+  .metric{min-height:135px;padding:17px}.metric-number{font-size:33px}.metric-head{font-size:13px}.metric-icon{width:29px;height:29px}.metrics{gap:11px;margin-bottom:22px}
+  .side-stack,.member-grid,.summary-row,.form-grid{grid-template-columns:1fr}
+  .board-toolbar{gap:13px;padding:16px}.search-wrap{width:100%}.search-wrap input{width:100%}.tab{min-height:40px;padding-inline:9px}.tab span{margin-left:4px}
+  .panel-head{padding:19px}.panel-body{padding:19px}.task-list{padding-inline:17px}.task-copy{min-width:170px}.task-card{gap:12px}
+  .task-actions{width:100%;justify-content:flex-end}.task-actions .button,.task-open{min-height:42px}.patient-name{font-size:16px}
+  .summary-row{gap:12px}.summary-tile{padding:19px}.summary-tile b{font-size:30px}.filters&gt;.field{flex:1 1 130px}
+  .field input,.field select,.field textarea{font-size:16px}.dialog-head{padding:23px 21px 19px}.dialog-head h2{font-size:21px}.dialog-body{padding:22px 21px}
+  .pager{flex-wrap:wrap}.page-footer{padding:10px 18px 28px;font-size:11px}
+}</code></pre></section>
+<section><h3>工作台案件表格</h3><h4>修改前</h4><pre><code>function renderBoard() {
+  const tasks=visibleTasks();
+  const rows=tasks.map(t=&gt;&#x27;&lt;tr data-case-status=&quot;&#x27;+esc(t.status)+&#x27;&quot;&gt;&lt;td class=&quot;created-cell&quot;&gt;&#x27;+createdTime(t.createdAt)+&#x27;&lt;/td&gt;&lt;td class=&quot;identity-cell&quot;&gt;&lt;strong class=&quot;mrn-number&quot;&gt;&#x27;+esc(t.mrn)+&#x27;&lt;/strong&gt;&lt;small class=&quot;case-number&quot;&gt;&#x27;+esc(t.taskId)+&#x27;&lt;/small&gt;&lt;/td&gt;&lt;td class=&quot;patient-cell&quot;&gt;&lt;strong&gt;&#x27;+esc(t.patientName)+&#x27;&lt;/strong&gt;&#x27;+(t.hasDifficultHistory?&#x27;&lt;span class=&quot;difficult&quot;&gt;曾有困難放置&lt;/span&gt;&#x27;:&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;bed-cell&quot;&gt;&#x27;+esc(t.bedNo)+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+badge(t)+&#x27;&lt;/td&gt;&lt;td class=&quot;assignee-cell &#x27;+(!t.claimedBy?&#x27;unassigned&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;strong&gt;&#x27;+esc(t.claimedBy||&quot;尚未接單&quot;)+&#x27;&lt;/strong&gt;&lt;/td&gt;&lt;td class=&quot;age-cell&quot;&gt;&#x27;+waiting(t)+&#x27;&lt;/td&gt;&lt;td&gt;&lt;div class=&quot;table-actions&quot;&gt;&#x27;+taskButtons(t)+&#x27;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&quot;&quot;);
+  return &#x27;&lt;section class=&quot;panel board-panel active-workbench&quot;&gt;&lt;div class=&quot;panel-head&quot;&gt;&lt;h2&gt;進行中案件&lt;/h2&gt;&lt;small&gt;&#x27;+tasks.length+&#x27; 筆案件&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;board-toolbar&quot;&gt;&#x27;+statusTabs()+searchBox()+&#x27;&lt;/div&gt;&lt;div class=&quot;table-scroll&quot;&gt;&lt;table class=&quot;workbench-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;起單時間&lt;/th&gt;&lt;th&gt;病歷號／案件編號&lt;/th&gt;&lt;th&gt;病人姓名&lt;/th&gt;&lt;th&gt;床號&lt;/th&gt;&lt;th&gt;案件狀態&lt;/th&gt;&lt;th&gt;接單者&lt;/th&gt;&lt;th&gt;起單至今&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;+rows+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;+(rows?&quot;&quot;:empty(&quot;目前沒有符合條件的進行中案件&quot;,&quot;完成與取消案件可至「案件管理」查閱。&quot;))+&#x27;&lt;/div&gt;&lt;/section&gt;&#x27;;
+}</code></pre><h4>修改後</h4><pre><code>function renderBoard() {
+  const tasks=visibleTasks();
+  const rows=tasks.map(t=&gt;&#x27;&lt;tr data-case-status=&quot;&#x27;+esc(t.status)+&#x27;&quot;&gt;&lt;td class=&quot;created-cell&quot;&gt;&#x27;+createdTime(t.createdAt)+&#x27;&lt;/td&gt;&lt;td class=&quot;identity-cell&quot;&gt;&lt;strong class=&quot;mrn-number&quot;&gt;&#x27;+esc(t.mrn)+&#x27;&lt;/strong&gt;&lt;small class=&quot;case-number&quot;&gt;&#x27;+esc(t.taskId)+&#x27;&lt;/small&gt;&lt;/td&gt;&lt;td class=&quot;patient-cell&quot;&gt;&lt;strong&gt;&#x27;+esc(t.patientName)+&#x27;&lt;/strong&gt;&#x27;+(t.hasDifficultHistory?&#x27;&lt;span class=&quot;difficult&quot;&gt;曾有困難放置&lt;/span&gt;&#x27;:&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;bed-cell&quot;&gt;&#x27;+esc(t.bedNo)+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+badge(t)+&#x27;&lt;/td&gt;&lt;td class=&quot;assignee-cell &#x27;+(!t.claimedBy?&#x27;unassigned&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;strong&gt;&#x27;+esc(t.claimedBy||&quot;尚未接單&quot;)+&#x27;&lt;/strong&gt;&lt;/td&gt;&lt;td class=&quot;age-cell&quot;&gt;&#x27;+waiting(t)+&#x27;&lt;/td&gt;&lt;td&gt;&lt;div class=&quot;table-actions&quot;&gt;&#x27;+taskButtons(t)+&#x27;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&quot;&quot;);
+  const scrollHint=rows ? &#x27;&lt;p class=&quot;table-scroll-hint&quot;&gt;左右滑動表格，可查看接單者與操作。&lt;/p&gt;&#x27; : &quot;&quot;;
+  return &#x27;&lt;section class=&quot;panel board-panel active-workbench&quot;&gt;&lt;div class=&quot;panel-head&quot;&gt;&lt;h2&gt;進行中案件&lt;/h2&gt;&lt;small&gt;&#x27;+tasks.length+&#x27; 筆案件&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;board-toolbar&quot;&gt;&#x27;+statusTabs()+searchBox()+&#x27;&lt;/div&gt;&#x27;+scrollHint+&#x27;&lt;div class=&quot;table-scroll&quot; role=&quot;region&quot; aria-label=&quot;進行中案件表格&quot; tabindex=&quot;0&quot;&gt;&lt;table class=&quot;workbench-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;起單時間&lt;/th&gt;&lt;th&gt;病歷號／案件編號&lt;/th&gt;&lt;th&gt;病人姓名&lt;/th&gt;&lt;th&gt;床號&lt;/th&gt;&lt;th&gt;案件狀態&lt;/th&gt;&lt;th&gt;接單者&lt;/th&gt;&lt;th&gt;起單至今&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;+rows+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;+(rows?&quot;&quot;:empty(&quot;目前沒有符合條件的進行中案件&quot;,&quot;完成與取消案件可至「案件管理」查閱。&quot;))+&#x27;&lt;/div&gt;&lt;/section&gt;&#x27;;
+}</code></pre></section>
+<section><h3>標示目前所在頁面</h3><h4>修改前</h4><pre><code>  document.querySelectorAll(&quot;[data-view]&quot;).forEach(el=&gt;el.classList.toggle(&quot;active&quot;,el.dataset.view===state.view));</code></pre><h4>修改後</h4><pre><code>  document.querySelectorAll(&quot;[data-view]&quot;).forEach(button=&gt;{
+    const current=button.dataset.view===state.view;
+    button.classList.toggle(&quot;active&quot;,current);
+    if(current)button.setAttribute(&quot;aria-current&quot;,&quot;page&quot;);
+    else button.removeAttribute(&quot;aria-current&quot;);
+  });</code></pre></section>
+<section><h3>切換工作站頁面</h3><h4>修改前</h4><pre><code>    if(target.dataset.view){const view=target.dataset.view;if([&quot;admin&quot;,&quot;members&quot;,&quot;notifications&quot;].includes(view)&amp;&amp;state.user.role!==&quot;admin&quot;)return;state.view=view;state.status=view===&quot;admin&quot;?&quot;all&quot;:view===&quot;board&quot;?&quot;active&quot;:&quot;pending&quot;;state.query=&quot;&quot;;state.page=1;await render();}</code></pre><h4>修改後</h4><pre><code>    if(target.dataset.view){
+      const view=target.dataset.view;
+      if([&quot;admin&quot;,&quot;members&quot;,&quot;notifications&quot;].includes(view)&amp;&amp;state.user.role!==&quot;admin&quot;)return;
+      state.view=view;
+      state.status=view===&quot;admin&quot;?&quot;all&quot;:view===&quot;board&quot;?&quot;active&quot;:&quot;pending&quot;;
+      state.query=&quot;&quot;;state.page=1;
+      window.scrollTo(0,0);
+      await render();
+    }</code></pre></section>
+<section><h3>工作站載入的樣式與程式版本</h3><h4>修改前</h4><pre><code>  &lt;link rel=&quot;stylesheet&quot; href=&quot;/assets/styles.css?v=bdac922c0178&quot;&gt;
+  &lt;script src=&quot;/assets/config.js&quot; defer&gt;&lt;/script&gt;
+  &lt;script src=&quot;/assets/supabase-adapter.js?v=c64cb45e2913&quot; defer&gt;&lt;/script&gt;
+  &lt;script src=&quot;/assets/app.js?v=59fd0e44e696&quot; defer&gt;&lt;/script&gt;</code></pre><h4>修改後</h4><pre><code>  &lt;link rel=&quot;stylesheet&quot; href=&quot;/assets/styles.css?v=7e603e5d3b7c&quot;&gt;
+  &lt;script src=&quot;/assets/config.js&quot; defer&gt;&lt;/script&gt;
+  &lt;script src=&quot;/assets/supabase-adapter.js?v=c64cb45e2913&quot; defer&gt;&lt;/script&gt;
+  &lt;script src=&quot;/assets/app.js?v=d96ec49fded7&quot; defer&gt;&lt;/script&gt;</code></pre></section>
+</html>
